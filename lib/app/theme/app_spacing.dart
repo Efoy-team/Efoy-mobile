@@ -21,4 +21,6 @@ abstract final class AppSpacing {
   static const double buttonHeight = 54;
   static const double minTapTarget = 48;
   static const double borderWidth = 1;
+  static const double iconCircle = 44;
+  static const double stepCircle = 28;
 }

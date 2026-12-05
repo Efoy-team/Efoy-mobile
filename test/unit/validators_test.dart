@@ -91,4 +91,37 @@ void main() {
       },
     );
   });
+
+  group('Profile validators', () {
+    test('validateProfileFullName enforces non-empty and max 120 chars', () {
+      expect(Validators.validateProfileFullName('Selam'), isNull);
+      expect(Validators.validateProfileFullName('A' * 120), isNull);
+      expect(Validators.validateProfileFullName(''), isNotNull);
+      expect(Validators.validateProfileFullName('   '), isNotNull);
+      expect(Validators.validateProfileFullName('A' * 121), isNotNull);
+    });
+
+    test('validateDisplayName allows empty and enforces max 120 chars', () {
+      expect(Validators.validateDisplayName(null), isNull);
+      expect(Validators.validateDisplayName(''), isNull);
+      expect(Validators.validateDisplayName('   '), isNull);
+      expect(Validators.validateDisplayName('Selam'), isNull);
+      expect(Validators.validateDisplayName('A' * 120), isNull);
+      expect(Validators.validateDisplayName('A' * 121), isNotNull);
+    });
+
+    test('validateLanguage accepts en and am only', () {
+      expect(Validators.validateLanguage('en'), isNull);
+      expect(Validators.validateLanguage('am'), isNull);
+      expect(Validators.validateLanguage('fr'), isNotNull);
+      expect(Validators.validateLanguage(null), isNotNull);
+    });
+
+    test('validateTimezone accepts supported zones and rejects invalid', () {
+      expect(Validators.validateTimezone('Africa/Addis_Ababa'), isNull);
+      expect(Validators.validateTimezone('UTC'), isNull);
+      expect(Validators.validateTimezone(''), isNotNull);
+      expect(Validators.validateTimezone('Mars/Olympus'), isNotNull);
+    });
+  });
 }

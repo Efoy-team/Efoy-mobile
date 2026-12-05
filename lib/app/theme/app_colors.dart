@@ -41,6 +41,9 @@ abstract final class AppColors {
   /// Hairline divider and subtle border color.
   static const Color divider = Color(0xFFE4E4E4);
 
+  /// Subtle border for cards on dark surfaces.
+  static const Color darkCardBorder = Color(0x24E9E2DA);
+
   /// Calm, readable warm red for validation and error states.
   static const Color error = Color(0xFFB84A39);
 
