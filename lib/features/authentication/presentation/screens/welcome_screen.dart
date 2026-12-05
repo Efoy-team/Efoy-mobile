@@ -8,13 +8,44 @@ import '../../../../app/theme/app_spacing.dart';
 import '../../../../app/theme/app_text_styles.dart';
 import '../../../../app/theme/app_theme.dart';
 import '../../../../core/constants/app_constants.dart';
+import '../../../../core/constants/welcome_content.dart';
 import '../../../../core/widgets/primary_button.dart';
 import '../../../../core/widgets/secondary_button.dart';
-import '../widgets/welcome_rings_painter.dart';
+import '../widgets/welcome_feature_card.dart';
+import '../widgets/welcome_hero.dart';
+import '../widgets/welcome_how_it_works.dart';
 
-/// Entry Welcome screen matching the dark-surface Efoy design.
-class WelcomeScreen extends StatelessWidget {
+/// Entry Welcome screen with full-viewport hero and scrollable onboarding details.
+class WelcomeScreen extends StatefulWidget {
   const WelcomeScreen({super.key});
+
+  @override
+  State<WelcomeScreen> createState() => _WelcomeScreenState();
+}
+
+class _WelcomeScreenState extends State<WelcomeScreen> {
+  final ScrollController _scrollController = ScrollController();
+  final GlobalKey _detailsKey = GlobalKey();
+
+  @override
+  void dispose() {
+    _scrollController.dispose();
+    super.dispose();
+  }
+
+  void _scrollToDetails() {
+    final targetContext = _detailsKey.currentContext;
+    if (targetContext == null) return;
+
+    final reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    Scrollable.ensureVisible(
+      targetContext,
+      duration: reduceMotion
+          ? Duration.zero
+          : const Duration(milliseconds: 450),
+      curve: Curves.easeOutCubic,
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -24,68 +55,67 @@ class WelcomeScreen extends StatelessWidget {
         value: SystemUiOverlayStyle.light,
         child: Scaffold(
           backgroundColor: AppColors.darkSurface,
-          body: Stack(
-            children: [
-              const Positioned.fill(
-                child: IgnorePointer(
-                  child: CustomPaint(painter: WelcomeRingsPainter()),
-                ),
-              ),
-              SafeArea(
-                child: LayoutBuilder(
-                  builder: (context, constraints) {
-                    return SingleChildScrollView(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: AppSpacing.screenHorizontal,
-                        vertical: AppSpacing.lg,
-                      ),
-                      child: ConstrainedBox(
-                        constraints: BoxConstraints(
-                          minHeight: constraints.maxHeight - AppSpacing.xl,
+          body: LayoutBuilder(
+            builder: (context, constraints) {
+              return SingleChildScrollView(
+                controller: _scrollController,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    WelcomeHero(
+                      minHeight: constraints.maxHeight,
+                      onLearnMoreTap: _scrollToDetails,
+                    ),
+                    SafeArea(
+                      top: false,
+                      child: Padding(
+                        key: _detailsKey,
+                        padding: const EdgeInsets.fromLTRB(
+                          AppSpacing.screenHorizontal,
+                          AppSpacing.xl,
+                          AppSpacing.screenHorizontal,
+                          AppSpacing.xl,
                         ),
                         child: Column(
-                          mainAxisAlignment: MainAxisAlignment.end,
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            const SizedBox(height: AppSpacing.xxl * 2),
-                            Row(
-                              crossAxisAlignment: CrossAxisAlignment.baseline,
-                              textBaseline: TextBaseline.alphabetic,
-                              children: [
-                                Text(
-                                  AppConstants.appName,
-                                  style: AppTextStyles.wordmark(),
-                                ),
-                                const SizedBox(width: AppSpacing.xs),
-                                Text(
-                                  AppConstants.appNameAmharic,
-                                  style: AppTextStyles.wordmarkAmharic(),
-                                ),
-                              ],
-                            ),
-                            const SizedBox(height: AppSpacing.md),
                             Text(
-                              'Find your therapist. Breathe easier.',
-                              style: AppTextStyles.display(),
+                              WelcomeContent.sectionTitle,
+                              style: AppTextStyles.headline(
+                                color: AppColors.onDark,
+                              ),
                             ),
-                            const SizedBox(height: AppSpacing.md),
+                            const SizedBox(height: AppSpacing.sm),
                             Text(
-                              'Verified therapists, a private space to work together, and Zemede, your AI wellness companion.',
+                              WelcomeContent.sectionIntro,
                               style: AppTextStyles.bodyLarge(
                                 color: AppColors.onDarkMuted,
                               ),
                             ),
+                            const SizedBox(height: AppSpacing.lg),
+                            ...WelcomeContent.features.map(
+                              (item) => Padding(
+                                padding: const EdgeInsets.only(
+                                  bottom: AppSpacing.sm,
+                                ),
+                                child: WelcomeFeatureCard(item: item),
+                              ),
+                            ),
+                            const SizedBox(height: AppSpacing.lg),
+                            const WelcomeHowItWorks(),
                             const SizedBox(height: AppSpacing.xl),
                             PrimaryButton(
-                              label: 'Get started',
-                              semanticsLabel: 'Get started, create an account',
+                              label: WelcomeContent.getStartedLabel,
+                              semanticsLabel:
+                                  'Get started, create an account from overview',
                               onPressed: () =>
                                   context.pushNamed(RouteNames.register),
                             ),
                             const SizedBox(height: AppSpacing.sm),
                             SecondaryButton(
-                              label: 'Log in',
-                              semanticsLabel: 'Log in to existing account',
+                              label: WelcomeContent.logInLabel,
+                              semanticsLabel:
+                                  'Log in to existing account from overview',
                               onPressed: () =>
                                   context.pushNamed(RouteNames.login),
                             ),
@@ -101,11 +131,11 @@ class WelcomeScreen extends StatelessWidget {
                           ],
                         ),
                       ),
-                    );
-                  },
+                    ),
+                  ],
                 ),
-              ),
-            ],
+              );
+            },
           ),
         ),
       ),
