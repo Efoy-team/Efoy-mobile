@@ -20,6 +20,7 @@ class AppTextField extends StatefulWidget {
     this.autocorrect = true,
     this.enableSuggestions = true,
     this.onFieldSubmitted,
+    this.onChanged,
     this.semanticsLabel,
     this.enabled = true,
   });
@@ -36,6 +37,7 @@ class AppTextField extends StatefulWidget {
   final bool autocorrect;
   final bool enableSuggestions;
   final ValueChanged<String>? onFieldSubmitted;
+  final ValueChanged<String>? onChanged;
   final String? semanticsLabel;
   final bool enabled;
 
@@ -77,6 +79,7 @@ class _AppTextFieldState extends State<AppTextField> {
             autocorrect: widget.autocorrect,
             enableSuggestions: widget.enableSuggestions,
             onFieldSubmitted: widget.onFieldSubmitted,
+            onChanged: widget.onChanged,
             enabled: widget.enabled,
             style: Theme.of(context).textTheme.bodyLarge,
             decoration: InputDecoration(
